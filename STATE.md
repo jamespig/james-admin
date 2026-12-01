@@ -81,3 +81,33 @@ Markdown 安全轉換和惡意輸入測試搬至 `src/features/articles/markdown
 在 Vue／Vite SPA 安裝 Nuxt UI 與 Tailwind CSS，註冊 Vue 和 Vite 插件、UApp，停用 colorMode；沒有新增深色切換或使用 Nuxt 框架。官方 Nuxt UI skill 安裝於 `skills/nuxt-ui`，官方 MCP 已加入使用者 Codex 設定；目前對話尚未驗證 MCP 工具連線。新增 Prettier 與 gofmt 命令、推送前規範及本機 pre-push hook，格式化自有程式、設定及文件；外部 skill 快照和鎖定檔排除。
 
 本次 `./check.sh` 前置、型別、18 項測試與 build 通過；缺少隔離整合環境而未輸出 `GATE: PASS`。pre-push 格式檢查已驗證正反例。以本機 Chromium 的深色系統偏好載入建置結果，未出現 deep mode class，也沒有頁面例外；目前頁面仍為空白，未驗證 UI 元件或完整端到端流程。獨立安全審查未執行。
+
+## 2026-12-01：首頁視覺初版
+
+依使用者要求新增首頁路由與透明 header、歡迎文字及大小交錯的模組方塊；目前為視覺提案，模組均標示「規劃中」，尚未接上功能或登入狀態。既有空白的未追蹤 `src/pages/index.vue` 已用於首頁。未改動認證、授權、資料保護、Markdown 或文章併發契約；獨立安全審查未執行。
+
+本次 `./check.sh` 的前置、型別、18 項單元測試與 build 通過；缺少隔離整合環境，未輸出 `GATE: PASS`。本機 Chromium 因沙箱權限無法啟動，瀏覽器介面服務亦不可用，桌機與窄螢幕實際視覺及操作尚未驗證。
+
+## 2026-12-01：首頁配色與殼層調整
+
+依使用者要求參考 james-nest 的黑底、紫色與萊姆綠，沿用其 logo 與 header 高度、logo 寬度；header、footer 拆為獨立元件，footer 留空。模組方塊只顯示左上圖示與左下名稱；因功能尚未實作，按鈕目前停用。認證、授權、資料保護、Markdown 和文章並發流程未變更；未執行獨立安全審查。
+
+本次 `./check.sh` 前置、型別、18 項單元測試與 build 通過；缺少隔離整合環境，未輸出 `GATE: PASS`。桌機及窄螢幕實際瀏覽器視覺與操作仍待驗證。
+
+## 2026-12-01：集中主題與 Tailwind 樣式
+
+依使用者要求，將全域樣式移至 `src/assets/css/main.css`，集中黑底、Nuxt UI 語意色與首頁方塊色；Nuxt UI 的 violet／lime／zinc 設定放在 Vue／Vite 適用的 `vite.config.ts`。首頁及 header 版型改用 Tailwind class，移除畫面重設前留下且目前未使用的全域樣式。無認證、授權、資料保護、Markdown 或文章併發邏輯變更，未執行獨立安全審查。
+
+本次 `./check.sh` 前置、型別、18 項單元測試及 build 通過；缺少隔離整合環境，未輸出 `GATE: PASS`。桌機與窄螢幕實際瀏覽器呈現尚未驗證。
+
+## 2026-12-01：首頁圖示與 class 整理
+
+首頁改用 Nuxt UI 的 `UIcon` 和 Lucide 圖示，安裝 `@iconify-json/lucide` 並明確列入 client bundle，避免這些圖示在執行時依賴遠端服務；整理方塊上互相覆蓋的尺寸 class 與部分 Tailwind 間距寫法。未取得使用者編輯器的診斷訊息，無法確認所有編輯器警告已消失。認證、授權、資料保護、Markdown 與文章並發未變更；獨立審查未執行。
+
+`./check.sh` 前置、型別、18 項單元測試及 build 通過；缺少隔離整合環境，沒有 `GATE: PASS`。最後微調 class 後重新 build 通過；實際瀏覽器視覺尚未驗證。
+
+## 2026-12-01：首頁草書問候
+
+引入本機打包的 Caveat Variable 草書字體，首頁 Hello, James 使用 handwriting 字體 token；補上模組清單可選圖示尺寸的型別，保留現有內容。認證、授權、資料保護、Markdown 與文章併發未變更，未執行獨立審查。
+
+`./check.sh` 前置、型別、18 項單元測試及 build 通過；缺少隔離整合環境，沒有 `GATE: PASS`。瀏覽器實際字體呈現尚未驗證。

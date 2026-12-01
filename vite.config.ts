@@ -3,7 +3,24 @@ import vue from '@vitejs/plugin-vue'
 import ui from '@nuxt/ui/vite'
 
 export default defineConfig({
-  plugins: [vue(), ui({ colorMode: false })],
+  plugins: [
+    vue(),
+    ui({
+      colorMode: false,
+      icon: {
+        clientBundle: {
+          icons: [
+            'lucide:file-text',
+            'lucide:file-pen-line',
+            'lucide:images',
+            'lucide:settings',
+            'lucide:layout-grid',
+          ],
+        },
+      },
+      ui: { colors: { primary: 'violet', secondary: 'lime', neutral: 'zinc' } },
+    }),
+  ],
   server: {
     proxy: {
       '/api': {

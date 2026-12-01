@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+@theme {
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, -apple-system, 'Noto Sans TC', sans-serif;
+  --font-handwriting: 'Caveat Variable', cursive;
+  --color-tile-primary: #6d28d9;
+  --color-tile-soft: #a78bfa;
+  --color-tile-accent: #bef264;
+  --color-tile-neutral: #27272a;
+  --color-tile-pale: #ddd6fe;
+}
+
+@layer theme {
+  :root {
+    --ui-bg: #000;
+    --ui-bg-muted: #09090b;
+    --ui-bg-elevated: #18181b;
+    --ui-bg-accented: #27272a;
+    --ui-bg-inverted: #fff;
+    --ui-text-dimmed: var(--ui-color-neutral-500);
+    --ui-text-muted: var(--ui-color-neutral-400);
+    --ui-text-toned: var(--ui-color-neutral-300);
+    --ui-text: var(--ui-color-neutral-200);
+    --ui-text-highlighted: #fff;
+    --ui-text-inverted: #18181b;
+    --ui-border: var(--ui-color-neutral-800);
+    --ui-border-muted: var(--ui-color-neutral-700);
+    --ui-border-accented: var(--ui-color-neutral-700);
+    --ui-border-inverted: #fff;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-synthesis: none;
+  }
+  body {
+    @apply bg-default text-default;
+  }
+}
