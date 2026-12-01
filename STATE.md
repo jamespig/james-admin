@@ -1,0 +1,73 @@
+# 工作狀態
+
+**現況更新：本機 Git repository 已初始化，尚無提交或遠端；依使用者指示已重設畫面，以下第一版能力及 2026-12-01 實測為重設前的歷史紀錄，並非目前畫面可用或本次驗證結果。**
+
+2026-12-01：JAM-26 第一版本機 Vue SPA 已實作。使用者指定本機專案位置 `/Users/jamespig/Project Repositories/james-admin`；尚未建立 Git repository、提交、推送或部署。對接後端 `james-burrow-delivery` 的 `jam-12-articles-api`、HEAD `21aa1bbdbe0b4a516fdcf02c6bb3b9dab1dabf76`；後端 Git 工作樹保持乾淨，其他既有 Go 副本的未提交變更保留。
+
+## 可用能力
+
+- Email／密碼登入、記憶體 access token、Cookie 與 CSRF 續期、重整恢復、登出；Web Locks 協調多分頁 refresh，回應不明時停止重試並提示重新登入。
+- 後台文章列表／分頁、空與錯誤狀態、不完整草稿建立、編輯、Markdown 即時安全預覽、發布、取消發布、有／無草稿重新發布。
+- revision 409 保留未送出內容、欄位錯誤、未儲存內容的導覽與重整提醒。公開版修改期間使用後端已發布版本，不提早曝光草稿。
+- `check.sh` fail closed，要求型別、14 項單元測試、build、後端整合、模擬 API 瀏覽器及真實 API 瀏覽器 E2E 全部成功才輸出 `GATE: PASS`。`TEST_DATABASE_URL` 限本機且資料庫名稱須以 `_test` 結尾；E2E 建立並清除隨機 schema。
+
+## 2026-12-01 實測
+
+- `RUN_INTEGRATION=1 ./check.sh` 使用本機 `burrow_test`：`GATE: PASS`。型別檢查與 build 通過；Vitest 14/14 通過（Markdown 惡意輸入、CSRF／refresh、回應遺失、無 Web Locks、member 403）。
+- 後端 `internal/auth` 與 `internal/articles` 的 PostgreSQL 隨機 schema 整合測試通過。模擬 API 的 Chromium 桌機 1280px 與窄螢幕 390px 操作通過，包含修訂衝突與未儲存內容保護。
+- 真實 Go API 加專用 PostgreSQL 隨機 schema 的 Chromium 操作通過：登入、重整恢復、登出、Cookie 屬性與撤銷、建立不完整草稿、欄位錯誤、發布、修改草稿但公開 API 保持舊標題與標籤、更新發布、取消發布、無草稿重新發布。
+- 沒有觸碰正式資料、寄信、部署或更改 Go 與 Nuxt 現有工作樹。
+
+## 待後續驗證與決策
+
+- 獨立安全審查尚未執行；本次只有實作者自查與上述自動化測試，不能標為獨立審查完成。
+- Nuxt 公開 Markdown 渲染與後台規則的一致性、正式代理／快取／TLS／網域 Cookie 設定及線上端到端驗收尚未驗證；正式 Vue repository 及部署方式未定。
+- 真實 Go API 瀏覽器 E2E 目前在桌機跑完整流程；窄螢幕用模擬 API 檢查操作與水平溢出。多分頁鎖、停用及撤銷等安全條件由單元與後端整合測試涵蓋，尚未完成真實多分頁瀏覽器矩陣。
+
+## 專案位置更新
+
+2026-12-01：依使用者要求，將專案由 Codex 隔離工作目錄移到 /Users/jamespig/Project Repositories/james-admin，並同步將 npm 套件改名 james-admin。搬移後完整 check.sh 再次輸出 GATE: PASS；舊目錄已不存在。正式 Git repository 仍未初始化。
+
+## 2026-12-01：harness 整理第一步
+
+目標是建立可循序執行的開發與驗收流程；本次範圍為專案地圖、檢查證據對照、後續整理順序及 README 導覽，未變更應用程式或 gate。已讀取 JAM-26、需求副本與後端 OpenAPI；Vue 目錄目前不是 Git repository，後端指定工作樹在記錄的提交且乾淨。後續需先決定版本控制基線，再分步拆分畫面及補足測試；獨立安全審查與既有未驗證項目仍待完成。
+
+本次重新執行 `./check.sh`：型別檢查、14 項單元測試及 build 通過；因未提供整合測試環境，入口以錯誤結束，未輸出 `GATE: PASS`，本次未重新驗證後端與瀏覽器整合。上述先前實測紀錄不代表本次完整 gate 通過。
+
+## 2026-12-01：補齊 harness 機制
+
+依使用者回饋補上 rule、hook、skill 與 loop 的責任及觸發方式。將必要檔案與依賴的前置檢查抽為 `scripts/hooks/preflight.sh`，由 `check.sh` 呼叫，並檢查 harness 文件是否存在；這不是 Git 事件 hook。尚未建立專屬 skill 或安裝 Git hook；適用任務仍依環境提供的 skill 執行。
+
+本次 `./check.sh` 前置檢查、型別、14 項單元測試及 build 通過；未提供隔離整合環境，檢查依規則失敗且未輸出 `GATE: PASS`。另在臨時空目錄驗證 preflight 會拒絕缺少必要檔案；未重跑後端與瀏覽器整合。
+
+## 2026-12-01：Vue 與設計系統指引
+
+新增專案內 `skills/vue-best-practices`（vuejs-ai/skills 19.1.0 快照）及 `docs/rules/vue-design-system.md`，並由 AGENTS 指向對應觸發時機；不改動應用程式或設計樣式。外部設計系統 skill 下載未完成，本次以專案規則涵蓋設計 token、元件狀態與可及性，不宣稱安裝該外部 skill。這些指引尚未代表既有介面通過審查。
+
+本次 `./check.sh` 的前置檢查、型別、14 項單元測試及 build 通過；因未提供隔離整合環境而停止，沒有 `GATE: PASS`，後端與瀏覽器整合未重新驗證。
+
+## 2026-12-01：feature-based AI 實作規範
+
+依使用者要求審視 `App.vue`、`api.ts`、`markdown.ts`、`style.css` 和相關測試，記錄目前責任混合、功能邊界、依賴方向及認證／草稿／Markdown 重構需保留的行為。新增 `docs/rules/feature-architecture.md`，由 AGENTS 指定 Vue、TypeScript、樣式與測試工作讀取；此次未搬遷程式或改變功能。已讀取 JAM-26 及 OpenAPI 對應端點，Vue 目錄仍非 Git repository。
+
+本次文件變更執行 `scripts/hooks/preflight.sh` 通過；未執行完整 `./check.sh`，不宣稱完整 gate 通過。
+
+## 2026-12-01：重設畫面與整理 API
+
+依使用者指示，`App.vue` 改為 RouterView 初始化入口，原本登入與文章畫面已移除、待使用者手工建立。Vue Router 與 TanStack Query 已安裝並註冊；目前路由表為空，沒有頁面或認證導覽守衛。原 `App.vue`、`api.ts`、`style.css` 的重設前副本保存在不納入版本控制的 `work/pre-reset-2026-12-01/`。`src/api/` 依 HTTP、認證、文章及 Zod schema 拆分，保留記憶體 session 與 refresh 協調；尚未在新畫面整合自動恢復、續期計時器或登出時 Query 快取清理。既有瀏覽器 E2E 依賴原畫面，在畫面重建前預期無法通過；不得移除或跳過以聲稱 gate 通過。
+
+本次 `./check.sh` 的前置檢查、型別檢查、16 項單元測試與 build 通過；未提供隔離整合環境，入口依規則失敗，沒有 `GATE: PASS`。安全自查涵蓋認證、授權、資料保護及 refresh；Markdown 測試通過，文章並發流程因畫面重設未重新驗證。獨立安全審查未執行。
+
+## 2026-12-01：初始化 Git
+
+依使用者要求在本專案初始化本機 Git repository，預設分支為 `main`；尚未加入暫存區、提交或設定遠端。`node_modules/`、`dist/`、`work/` 與環境檔依 `.gitignore` 排除。舊的「尚未建立 Git repository」紀錄為初始化前的歷史狀態。
+
+## 2026-12-01：Axios 與 API 模組目錄
+
+安裝 Axios；將 API 移至 `src/services/api/`，共用 instance 與 HTTP 錯誤轉換位於 `axios.ts`，認證與文章各有目錄及 schema、測試。更新 feature 架構規則及導覽。受保護請求仍由認證模組處理一次 401 refresh／重試、403 清理；通用 interceptor 不重送 refresh。自查認證、授權、資料保護與併發契約，Markdown 未變更，獨立審查未執行。
+
+`./check.sh` 前置、型別、18 項單元測試與 build 通過；未提供隔離整合環境，未執行後端與真實瀏覽器整合，沒有 `GATE: PASS`。畫面仍待重建，原瀏覽器流程不能用於驗收目前空白入口。
+
+## 2026-12-01：Markdown 歸屬與 Git 遠端
+
+Markdown 安全轉換和惡意輸入測試搬至 `src/features/articles/markdown/`，原有實作與規則不變；確有跨功能需求時再評估移至 shared。`./check.sh` 前置、型別、18 項單元測試及 build 通過；未提供隔離整合環境，沒有 `GATE: PASS`，瀏覽器 E2E 尚未重新驗證。Git repository 僅在本機初始化，無 remote；GitHub CLI 未登入，因此尚未推送，等待使用者提供遠端或建立目的地。
