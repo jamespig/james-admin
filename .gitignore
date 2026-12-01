@@ -6,3 +6,7 @@ work/
 !.env.example
 playwright-report/
 test-results/
+
+# Nuxt UI generated declarations
+auto-imports.d.ts
+components.d.ts

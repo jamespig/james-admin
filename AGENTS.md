@@ -11,3 +11,7 @@ Vue SPA 使用同網域 /api 代理對接 Go；不要引入 Nuxt 作為後台。
 Vue 實作、重構或審查時，讀取本專案 `skills/vue-best-practices/SKILL.md` 並依其指引選讀參考資料；介面與樣式工作讀取 `docs/rules/vue-design-system.md`。上述指引以本檔安全約束、既有需求及使用者最新指令為優先。
 
 Vue、TypeScript、樣式或測試的實作與重構，先讀取 `docs/rules/feature-architecture.md`，依功能和責任漸進劃分；遵守依賴方向、狀態所有權與安全驗收，不為符合目錄樹而一次重寫。
+
+推送前必須先執行 `npm run format` 並通過 `npm run format:check`；若格式化產生變更，應先檢視並納入預計推送的提交。Git pre-push hook 僅檢查、不自動改寫；新工作目錄需執行 `git config core.hooksPath .githooks` 啟用。
+
+使用 Nuxt UI 元件、主題或版型時，讀取 `skills/nuxt-ui/SKILL.md` 並依需求選讀參考；優先使用已設定的官方 Nuxt UI MCP 查詢元件 API。本專案使用 Vue／Vite，未啟用色彩模式切換。

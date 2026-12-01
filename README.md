@@ -28,3 +28,14 @@ RUN_INTEGRATION=1 BURROW_PATH='/path/to/jam-12-articles-api/worktree' TEST_DATAB
 ## 開發與整理流程
 
 從 [開發 harness](docs/HARNESS.md) 開始：其中列出專案地圖、工作步驟、驗收證據與漸進整理順序。需求和目前狀態分別見 [CONTEXT.md](CONTEXT.md) 與 [STATE.md](STATE.md)。
+
+## UI 與格式化
+
+本專案使用 Nuxt UI 的 Vue／Vite 整合與 Tailwind CSS，色彩模式切換目前停用。UI 元件使用 `UApp` 提供的全域設定；新增畫面仍由開發者自行規劃。
+
+```sh
+npm run format       # 格式化專案文件、程式及 Go 輔助檔
+npm run format:check # 檢查格式
+```
+
+初次 checkout 後執行 `git config core.hooksPath .githooks` 啟用推送前格式檢查。推送前先格式化、審閱並提交變更；hook 只檢查工作目錄，不能保證待推送提交已包含所有格式化變更。外部 skill 快照及套件鎖定檔不由 Prettier 改寫。

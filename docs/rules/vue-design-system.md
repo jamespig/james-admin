@@ -1,6 +1,6 @@
 # Vue 與設計系統規則
 
-適用於本專案 Vue 元件、版型、互動與樣式的新增或修改；既有安全、需求與驗收規則優先。先盤點現有 UI 與 `src/style.css`，以實際需求漸進整理，不預設引入元件庫或重做整站。
+適用於本專案 Vue 元件、版型、互動與樣式的新增或修改；既有安全、需求與驗收規則優先。先盤點現有 UI 與 `src/style.css`，以實際需求漸進整理，使用已安裝的 Nuxt UI 與 Tailwind CSS，不預設重做整站。
 
 ## Vue
 
@@ -17,3 +17,5 @@
 - 變更前後確認載入、空、錯誤與成功狀態，並以行為測試保護關鍵流程；驗證限制應記入 `STATE.md`。
 
 參考：[Vue 官方風格指南](https://vuejs.org/style-guide/)、[WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)。這些規則是工作指引，不代表現有畫面已符合所有要求。
+
+- Nuxt UI 工作讀取 `skills/nuxt-ui/SKILL.md`，按任務選讀參考並使用官方 MCP 查詢元件 API。保持 Vue／Vite 架構；目前不啟用深色模式切換。

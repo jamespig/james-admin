@@ -75,3 +75,9 @@ Markdown 安全轉換和惡意輸入測試搬至 `src/features/articles/markdown
 ## 2026-12-01：建立 GitHub 遠端
 
 依使用者要求建立私有 GitHub repository `jamespig/james-admin`，以 SSH 設為 origin，並將本機 main 推送至遠端。既有整合測試限制與畫面待重建狀態不變。
+
+## 2026-12-01：Nuxt UI、MCP 與格式化
+
+在 Vue／Vite SPA 安裝 Nuxt UI 與 Tailwind CSS，註冊 Vue 和 Vite 插件、UApp，停用 colorMode；沒有新增深色切換或使用 Nuxt 框架。官方 Nuxt UI skill 安裝於 `skills/nuxt-ui`，官方 MCP 已加入使用者 Codex 設定；目前對話尚未驗證 MCP 工具連線。新增 Prettier 與 gofmt 命令、推送前規範及本機 pre-push hook，格式化自有程式、設定及文件；外部 skill 快照和鎖定檔排除。
+
+本次 `./check.sh` 前置、型別、18 項測試與 build 通過；缺少隔離整合環境而未輸出 `GATE: PASS`。pre-push 格式檢查已驗證正反例。以本機 Chromium 的深色系統偏好載入建置結果，未出現 deep mode class，也沒有頁面例外；目前頁面仍為空白，未驗證 UI 元件或完整端到端流程。獨立安全審查未執行。
