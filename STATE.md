@@ -1,6 +1,6 @@
 # 工作狀態
 
-**現況更新：本機 Git repository 已初始化，尚無提交或遠端；依使用者指示已重設畫面，以下第一版能力及 2026-12-01 實測為重設前的歷史紀錄，並非目前畫面可用或本次驗證結果。**
+**現況更新：本機 Git repository 已初始化，已連接私有 GitHub 遠端並推送 main；依使用者指示已重設畫面，以下第一版能力及 2026-12-01 實測為重設前的歷史紀錄，並非目前畫面可用或本次驗證結果。**
 
 2026-12-01：JAM-26 第一版本機 Vue SPA 已實作。使用者指定本機專案位置 `/Users/jamespig/Project Repositories/james-admin`；尚未建立 Git repository、提交、推送或部署。對接後端 `james-burrow-delivery` 的 `jam-12-articles-api`、HEAD `21aa1bbdbe0b4a516fdcf02c6bb3b9dab1dabf76`；後端 Git 工作樹保持乾淨，其他既有 Go 副本的未提交變更保留。
 
@@ -71,3 +71,7 @@
 ## 2026-12-01：Markdown 歸屬與 Git 遠端
 
 Markdown 安全轉換和惡意輸入測試搬至 `src/features/articles/markdown/`，原有實作與規則不變；確有跨功能需求時再評估移至 shared。`./check.sh` 前置、型別、18 項單元測試及 build 通過；未提供隔離整合環境，沒有 `GATE: PASS`，瀏覽器 E2E 尚未重新驗證。Git repository 僅在本機初始化，無 remote；GitHub CLI 未登入，因此尚未推送，等待使用者提供遠端或建立目的地。
+
+## 2026-12-01：建立 GitHub 遠端
+
+依使用者要求建立私有 GitHub repository `jamespig/james-admin`，以 SSH 設為 origin，並將本機 main 推送至遠端。既有整合測試限制與畫面待重建狀態不變。
