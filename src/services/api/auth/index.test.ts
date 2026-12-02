@@ -6,7 +6,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { apiClient } from '../axios'
-import { admin, login, refresh, session } from './index'
+import { admin, login, refresh, restore, session } from './index'
 
 const tokens = {
   access_token: 'access-only-memory',
@@ -64,6 +64,49 @@ describe('browser authentication', () => {
     expect(session.access).toBe(tokens.access_token)
     expect(localStorage.setItem).not.toHaveBeenCalled()
     expect(sessionStorage.setItem).not.toHaveBeenCalled()
+  })
+  it('silently shows login when the initial CSRF request reports no session', async () => {
+    apiClient.defaults.adapter = async (config) => {
+      throw new AxiosError(
+        'Unauthorized',
+        'ERR_BAD_REQUEST',
+        config,
+        undefined,
+        result(config, 401, {}),
+      )
+    }
+    await restore()
+    expect(session.state).toBe('login')
+    expect(session.notice).toBe('')
+  })
+  it('reports an unavailable service before refresh without claiming an uncertain rotation', async () => {
+    apiClient.defaults.adapter = async (config) => {
+      throw new AxiosError(
+        'Bad Gateway',
+        'ERR_BAD_RESPONSE',
+        config,
+        undefined,
+        result(config, 502, {}),
+      )
+    }
+    await restore()
+    expect(session.notice).toBe('無法連線至登入服務，請確認服務狀態後再試。')
+  })
+  it('does not hide a 401 after refresh has been sent', async () => {
+    apiClient.defaults.adapter = async (config) => {
+      if (config.url === '/auth/csrf')
+        return result(config, 200, { csrf_token: 'latest' })
+      throw new AxiosError(
+        'Unauthorized',
+        'ERR_BAD_REQUEST',
+        config,
+        undefined,
+        result(config, 401, {}),
+      )
+    }
+    await restore()
+    expect(session.state).toBe('expired')
+    expect(session.notice).toContain('續期結果不明')
   })
   it('does not replay an uncertain refresh', async () => {
     let count = 0
@@ -128,7 +171,7 @@ describe('browser authentication', () => {
       )
       return result(config, 200, { ok: true })
     }
-    await expect(admin('/admin/articles')).resolves.toEqual({ ok: true })
+    await expect(admin.get('/admin/articles')).resolves.toEqual({ ok: true })
     expect(urls).toEqual([
       '/admin/articles',
       '/auth/csrf',
@@ -151,7 +194,7 @@ describe('browser authentication', () => {
       )
     }
     await login('admin@example.test', 'test-password')
-    await expect(admin('/admin/articles')).rejects.toMatchObject({
+    await expect(admin.get('/admin/articles')).rejects.toMatchObject({
       status: 403,
     })
     expect(session.access).toBe('')

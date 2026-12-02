@@ -1,7 +1,6 @@
 import { reactive } from 'vue'
-import { ApiError, request } from '../axios'
+import { ApiError, http } from '../axios'
 import { csrfSchema, tokensSchema, type Tokens } from './schemas'
-import type { AxiosRequestConfig } from 'axios'
 
 export const session = reactive({
   access: '',
@@ -27,61 +26,71 @@ function accept(data: Tokens) {
 }
 export async function login(email: string, password: string) {
   accept(
-    tokensSchema.parse(
-      await request({
-        url: '/auth/login',
-        method: 'POST',
-        data: { email, password },
-      }),
-    ),
+    tokensSchema.parse(await http.post('/auth/login', { email, password })),
   )
 }
+class LockUnavailableError extends ApiError {}
+
 async function locked<T>(fn: () => Promise<T>): Promise<T> {
   if (!navigator.locks?.request)
-    throw new ApiError(0, '此瀏覽器無法安全協調多分頁續期，請重新登入。')
+    throw new LockUnavailableError(
+      0,
+      '此瀏覽器無法安全協調多分頁續期，請重新登入。',
+    )
   return navigator.locks.request(
     'james-admin-refresh',
     { mode: 'exclusive' },
     fn,
   )
 }
-export async function refresh() {
+async function refreshSession(silentMissingSession: boolean) {
+  let refreshSent = false
   try {
     await locked(async () => {
-      const csrf = csrfSchema.parse(await request({ url: '/auth/csrf' }))
-      const data = await request({
-        url: '/auth/refresh',
-        method: 'POST',
-        headers: { 'X-CSRF-Token': csrf.csrf_token },
+      const csrf = csrfSchema.parse(await http.get('/auth/csrf'))
+      refreshSent = true
+      const data = await http.post('/auth/refresh', undefined, {
+        csrfToken: csrf.csrf_token,
       })
       accept(tokensSchema.parse(data))
     })
   } catch (error) {
-    clear(
-      'expired',
-      error instanceof ApiError && error.status === 0
-        ? error.message
-        : '工作階段已失效或續期結果不明，請重新登入。',
-    )
+    if (
+      silentMissingSession &&
+      !refreshSent &&
+      error instanceof ApiError &&
+      error.status === 401
+    ) {
+      clear('login')
+    } else if (!refreshSent && error instanceof LockUnavailableError) {
+      clear('expired', error.message)
+    } else if (
+      !refreshSent &&
+      error instanceof ApiError &&
+      (error.status === 0 || error.status >= 500)
+    ) {
+      clear('expired', '無法連線至登入服務，請確認服務狀態後再試。')
+    } else {
+      clear('expired', '工作階段已失效或續期結果不明，請重新登入。')
+    }
     throw error
   }
 }
+export async function refresh() {
+  await refreshSession(false)
+}
 export async function restore() {
   try {
-    await refresh()
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) clear('login')
+    await refreshSession(true)
+  } catch {
+    // The state and any notice were set by refreshSession.
   }
 }
 export async function logout() {
   try {
     const revoke = async () => {
-      const csrf = csrfSchema.parse(await request({ url: '/auth/csrf' }))
-      await request({
-        url: '/auth/logout',
-        method: 'POST',
-        headers: { 'X-CSRF-Token': csrf.csrf_token },
-      })
+      const csrf = csrfSchema.parse(await http.get('/auth/csrf'))
+      await http.post('/auth/logout', undefined, { csrfToken: csrf.csrf_token })
     }
     if (typeof navigator.locks?.request === 'function') await locked(revoke)
     else await revoke()
@@ -91,28 +100,21 @@ export async function logout() {
     throw error
   }
 }
-export async function admin(
-  path: string,
-  config: AxiosRequestConfig = {},
+async function authorizedRequest(
+  send: (accessToken: string) => Promise<unknown>,
 ): Promise<unknown> {
   if (!session.access || Date.now() >= session.expiresAt - 30000) {
     if (!session.access && session.state !== 'ready')
       throw new ApiError(401, '請先登入。')
     await refresh()
   }
-  const send = () =>
-    request({
-      ...config,
-      url: path,
-      headers: { ...config.headers, Authorization: `Bearer ${session.access}` },
-    })
   try {
     try {
-      return await send()
+      return await send(session.access)
     } catch (error) {
       if (!(error instanceof ApiError) || error.status !== 401) throw error
       await refresh()
-      return await send()
+      return await send(session.access)
     }
   } catch (error) {
     if (error instanceof ApiError && error.status === 401)
@@ -121,4 +123,15 @@ export async function admin(
       clear('login', '此帳號沒有後台權限。')
     throw error
   }
+}
+
+export const admin = {
+  get: (url: string, params?: Record<string, unknown>) =>
+    authorizedRequest((accessToken) => http.get(url, { params, accessToken })),
+  post: (url: string, data?: unknown) =>
+    authorizedRequest((accessToken) => http.post(url, data, { accessToken })),
+  put: (url: string, data?: unknown) =>
+    authorizedRequest((accessToken) => http.put(url, data, { accessToken })),
+  delete: (url: string) =>
+    authorizedRequest((accessToken) => http.delete(url, { accessToken })),
 }

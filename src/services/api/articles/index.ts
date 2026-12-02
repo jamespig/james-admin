@@ -8,24 +8,22 @@ import {
 
 export async function listArticles(offset: number) {
   return articleListSchema.parse(
-    await admin(`/admin/articles?limit=20&offset=${offset}`),
+    await admin.get('/admin/articles', { limit: 20, offset }),
   )
 }
 export async function getArticle(id: string) {
   return articleSchema.parse(
-    await admin(`/admin/articles/${encodeURIComponent(id)}`),
+    await admin.get(`/admin/articles/${encodeURIComponent(id)}`),
   )
 }
 export async function createArticle(draft: Draft) {
-  return mutationResultSchema.parse(
-    await admin('/admin/articles', { method: 'POST', data: draft }),
-  )
+  return mutationResultSchema.parse(await admin.post('/admin/articles', draft))
 }
 export async function saveDraft(id: string, revision: number, draft: Draft) {
   return mutationResultSchema.parse(
-    await admin(`/admin/articles/${encodeURIComponent(id)}/draft`, {
-      method: 'PUT',
-      data: { revision, draft },
+    await admin.put(`/admin/articles/${encodeURIComponent(id)}/draft`, {
+      revision,
+      draft,
     }),
   )
 }
@@ -35,9 +33,8 @@ export async function mutate(
   revision: number,
 ) {
   return mutationResultSchema.parse(
-    await admin(`/admin/articles/${encodeURIComponent(id)}/${action}`, {
-      method: 'POST',
-      data: { revision },
+    await admin.post(`/admin/articles/${encodeURIComponent(id)}/${action}`, {
+      revision,
     }),
   )
 }

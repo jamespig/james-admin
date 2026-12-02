@@ -111,3 +111,41 @@ Markdown 安全轉換和惡意輸入測試搬至 `src/features/articles/markdown
 引入本機打包的 Caveat Variable 草書字體，首頁 Hello, James 使用 handwriting 字體 token；補上模組清單可選圖示尺寸的型別，保留現有內容。認證、授權、資料保護、Markdown 與文章併發未變更，未執行獨立審查。
 
 `./check.sh` 前置、型別、18 項單元測試及 build 通過；缺少隔離整合環境，沒有 `GATE: PASS`。瀏覽器實際字體呈現尚未驗證。
+
+## 2026-12-02：登入頁與 session 路由保護
+
+建立 Nuxt UI `UAuthForm` 登入頁，沿用同來源認證 API，登入與重新整理恢復後均透過 Go 管理員文章端點確認權限；加入未登入導向及登出時清除 Query 快取。session 僅存在記憶體，續期沿用 Web Locks、Cookie 與 CSRF 合約；登入失敗、權限拒絕及續期結果不明均顯示提示。現有首頁文章功能尚未恢復，按鈕仍停用。自查認證、授權及資料保護，Markdown 與文章並發流程未修改；未執行獨立安全審查。
+
+`./check.sh` 前置、型別、22 項單元測試與 build 通過，因未提供隔離整合環境而未輸出 `GATE: PASS`；build 有主程式 chunk 大小警告。另以本機 Chromium 和模擬 API 在 1280px、390px 驗證登入、重整恢復、登出、會員 403，無頁面例外及水平溢出。尚未以真實 Go API、隔離資料庫和測試帳號驗證；既有完整文章瀏覽器流程因頁面尚未重建仍不適用。
+
+## 2026-12-02：首次載入 session 提示修正
+
+首次載入會先嘗試取得 CSRF 並恢復 session；區分 CSRF 階段的 401（安靜顯示登入頁）、服務不可用（提示無法連線）及已送出 refresh 後的失敗（保留結果不明提示），不重試不確定的 refresh。跨分頁鎖不可用仍停止續期。自查認證、授權及資料保護；Markdown 與文章並發未變更，獨立審查未執行。檢查時設定的本機後端健康端點未回應，尚未以真實後端重現使用者畫面。
+
+`./check.sh` 前置、型別、25 項單元測試與 build 通過；未提供隔離整合環境，沒有 `GATE: PASS`。真實 API 和瀏覽器流程未重新驗證。
+
+## 2026-12-02：登入及登出 mutation
+
+登入與登出操作改由 TanStack Query `useMutation` 管理 pending 狀態，關閉重試；Axios 仍為 API 傳輸層。登入不將帳密傳作 mutation variables，完成後移除暫存參考，且不讓原始 Axios error 與請求內容進入 mutation cache；token 仍只存記憶體 session。session 恢復與跨分頁 refresh 保留既有直接協調方式，避免 Query 自動重試輪替。登出仍清理 Query 快取。自查認證、授權、資料保護與續期；Markdown、文章並發未修改，獨立審查未執行。
+
+`./check.sh` 前置、型別、25 項單元測試與 build 通過；未提供隔離整合環境，沒有 `GATE: PASS`，本次未重新執行瀏覽器與真實 API 整合。
+
+## 2026-12-02：Axios HTTP 方法封裝
+
+共用 Axios 傳輸層提供 get／post／put／delete，集中組裝 bearer 與 CSRF header，並將常見 HTTP 狀態及網路錯誤轉成保留 status、欄位錯誤的 ApiError。認證層仍擁有記憶體 session、跨分頁鎖與一次 401 refresh／重試；文章 API 改用受保護的方法封裝，未在通用攔截器加入重試。自查認證、授權、資料保護及 refresh／revision 錯誤；Markdown 未變更，獨立安全審查未執行。
+
+`./check.sh` 前置、型別、27 項單元測試與 build 通過；未提供隔離整合環境，沒有 `GATE: PASS`；真實後端及瀏覽器流程本次未重新驗證。
+
+## 2026-12-02：隔離本機登入服務
+
+釐清提示原因為開發代理指向的本機 Go API 未啟動，未發現足以判定後端程式錯誤的證據。啟動獨立、暫時的 PostgreSQL 容器及隔離 Go API 副本，僅綁定 loopback；未使用既有 PostgreSQL 內容或變更後端工作樹。資料庫與簽章金鑰為臨時測試用途，未建立測試帳號；程序停止後隔離資料會移除。
+
+實測本機 API health 200、經前端代理且無 session 的 CSRF 回應 401；新 Chromium 工作階段顯示登入表單且未顯示連線警告。未驗證真實帳密登入或完整整合 gate，也未執行獨立安全審查。
+
+## 2026-12-02：隔離帳號真實登入驗證
+
+在已核對的隔離 PostgreSQL 容器建立隨機管理員測試帳號，使用記憶體中的隨機憑證與本機 Chromium 對真實 Go API 驗證登入、重新整理恢復、登出與撤銷後 CSRF 401，均通過；refresh Cookie 的 HttpOnly、Secure、SameSite=Strict 屬性符合預期。瀏覽器儲存中僅觀察到 Vue Router 捲動位置項目，檢查未發現測試憑證或 JWT。帳號僅存在暫時的隔離資料庫，憑證未保存；不代表完整 gate 或獨立安全審查通過。首次驗證以儲存項目總數為零的假設中止，辨識為 Vue Router 項目後，以新測試帳號完成上述驗證。
+
+## 2026-12-02：本機互動式測試帳號設定
+
+新增 `scripts/local-test-account.mjs`，檢查隔離後端程序、唯一測試容器及資料庫身分後，呼叫既有 Go 管理工具，讓使用者在終端機自行為已建立的測試管理員設定密碼；不輸出或儲存密碼。已在互動終端確認能定位測試帳號並到達確認步驟，以 NO 取消，未替使用者設定密碼。此帳號僅存在暫時隔離環境，重啟或移除環境後資料會消失；完整 gate 未重跑。
