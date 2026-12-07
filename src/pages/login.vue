@@ -30,8 +30,12 @@ const fields: AuthFormField[] = [
   },
 ]
 const schema = z.object({
-  email: z.string().trim().min(1, '請輸入 Email').email('請輸入有效的 Email'),
-  password: z.string().min(1, '請輸入密碼'),
+  email: z
+    .string({ error: '請輸入 Email' })
+    .trim()
+    .min(1, '請輸入 Email')
+    .email('請輸入有效的 Email'),
+  password: z.string({ error: '請輸入密碼' }).min(1, '請輸入密碼'),
 })
 type Credentials = z.output<typeof schema>
 let pendingCredentials: Credentials | undefined
@@ -87,19 +91,11 @@ async function onSubmit(event: FormSubmitEvent<Credentials>) {
       class="mx-auto flex min-h-[calc(100dvh-5rem)] max-w-md items-center px-6 py-12"
     >
       <div class="w-full">
-        <p class="mb-3 text-sm font-semibold tracking-widest text-secondary">
-          JAMESPIG / ADMIN
-        </p>
-        <h1 class="font-handwriting text-6xl font-bold text-highlighted">
-          Welcome back<span class="text-secondary">.</span>
-        </h1>
-        <p class="mt-3 mb-8 text-sm text-muted">登入以進入你的工作空間。</p>
-        <div class="border border-default bg-elevated p-6 sm:p-8">
+        <div class="p-6 sm:p-8">
           <UAlert
             v-if="errorMessage || session.notice"
             class="mb-6"
             color="error"
-            variant="subtle"
             :title="errorMessage || session.notice"
             role="alert"
           />
