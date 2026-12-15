@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomePage from '../pages/Home.vue'
-import LoginPage from '../pages/Login.vue'
+import LoginPage from '../pages/login.vue'
 import { initializeSession, isAuthorized } from '../features/auth/session'
 
 export const router = createRouter({
