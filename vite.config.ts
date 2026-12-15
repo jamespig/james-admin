@@ -15,6 +15,7 @@ export default defineConfig({
             'lucide:images',
             'lucide:settings',
             'lucide:layout-grid',
+            'lucide:log-out',
           ],
         },
       },

@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/vue-query'
 import { useRouter } from 'vue-router'
 import { z } from 'zod'
 import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-import AppHeader from '../app/components/AppHeader.vue'
+import AppHeader from '../components/Header.vue'
 import { signIn } from '../features/auth/session'
 import { session } from '../services/api/auth'
 import { ApiError } from '../services/api/axios'
@@ -85,30 +85,38 @@ async function onSubmit(event: FormSubmitEvent<Credentials>) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-default text-default">
-    <AppHeader />
-    <main
-      class="mx-auto flex min-h-[calc(100dvh-5rem)] max-w-md items-center px-6 py-12"
-    >
-      <div class="w-full">
-        <div class="p-6 sm:p-8">
-          <UAlert
-            v-if="errorMessage || session.notice"
-            class="mb-6"
-            color="error"
-            :title="errorMessage || session.notice"
-            role="alert"
-          />
-          <UAuthForm
-            :fields="fields"
-            :schema="schema"
-            :loading="busy"
-            :disabled="busy"
-            :submit="{ label: '登入', size: 'lg' }"
-            @submit="onSubmit"
-          />
+  <div
+    class="relative isolate min-h-screen overflow-hidden bg-default text-default"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 left-1/2 h-[300vmax] w-[300vmax] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-[url('https://image.jamespig.com/Jamespig-Revert.svg')] bg-size-[300px_auto] bg-repeat opacity-20 invert"
+    />
+    <div class="relative">
+      <AppHeader />
+      <main
+        class="relative mx-auto flex min-h-[calc(100dvh-5rem)] max-w-md items-center px-6 py-12"
+      >
+        <div class="w-full">
+          <div class="rounded-2xl bg-default p-6 sm:p-8">
+            <UAlert
+              v-if="errorMessage || session.notice"
+              class="mb-6"
+              color="error"
+              :title="errorMessage || session.notice"
+              role="alert"
+            />
+            <UAuthForm
+              :fields="fields"
+              :schema="schema"
+              :loading="busy"
+              :disabled="busy"
+              :submit="{ label: '登入', size: 'lg' }"
+              @submit="onSubmit"
+            />
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 </template>
